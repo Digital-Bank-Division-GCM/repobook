@@ -288,9 +288,32 @@ import { initCR } from './cr.js';
   pageEl.append(hoverBtn);
   let hoverBlock = null;
 
+  const hasThreads = (block) => badges.some((b) => b._block === block);
+  let previewTimer = null;
+
+  function schedulePreview(block) {
+    clearTimeout(previewTimer);
+    previewTimer = null;
+    if (!block || !hasThreads(block)) return;
+    previewTimer = setTimeout(() => {
+      previewTimer = null;
+      const sel = window.getSelection();
+      if (hoverBlock !== block || (sel && !sel.isCollapsed) || (state.pop && !state.pop.preview)) return;
+      openPop(block, null, true);
+    }, 200);
+  }
+
+  function inPopZone(e) {
+    if (pop.hidden) return false;
+    const r = pop.getBoundingClientRect();
+    return e.clientX >= r.left - 18 && e.clientX <= r.right + 18 && e.clientY >= r.top - 18 && e.clientY <= r.bottom + 18;
+  }
+
   function setHover(block) {
+    const changed = hoverBlock !== block;
     if (hoverBlock && hoverBlock !== block) hoverBlock.classList.remove('rb-block-hover');
     hoverBlock = block;
+    if (changed) schedulePreview(block);
     if (!block) {
       hoverBtn.hidden = true;
       return;
@@ -308,7 +331,14 @@ import { initCR } from './cr.js';
   }
 
   document.addEventListener('mousemove', (e) => {
-    if (state.pop) return;
+    if (state.pop && !state.pop.preview) return;
+    if (e.buttons) return;
+    if (state.pop && state.pop.preview) {
+      if (inPopZone(e)) return;
+      const under = article.contains(e.target) ? blockOf(e.target) : null;
+      if (inHoverZone(e, state.pop.block) && (!under || under === state.pop.block)) return;
+      closePop();
+    }
     if (hoverBlock && inHoverZone(e, hoverBlock)) {
       const under = article.contains(e.target) ? blockOf(e.target) : null;
       if (under && under !== hoverBlock && under.textContent.trim()) setHover(under);
@@ -325,6 +355,8 @@ import { initCR } from './cr.js';
 
   const pop = el('div', { class: 'rb-pop', hidden: true, role: 'dialog', 'aria-label': 'Comment' });
   pageEl.append(pop);
+  pop.addEventListener('mousedown', () => pinPop());
+  pop.addEventListener('focusin', () => pinPop());
 
   function makeDraft(block, selection) {
     const nodes = textNodes();
@@ -335,17 +367,24 @@ import { initCR } from './cr.js';
     return { quote, prefix: full.slice(Math.max(0, start - 60), start), suffix: full.slice(end, end + 60), isSelection: !!selection, kind: selection ? 'text' : 'block' };
   }
 
-  function openPop(block, selection) {
-    state.pop = { block, draft: makeDraft(block, selection) };
+  function openPop(block, selection, preview = false) {
+    clearTimeout(previewTimer);
+    previewTimer = null;
+    if (state.pop && state.pop.block !== block) state.pop.block.classList.remove('rb-block-active');
+    state.pop = { block, draft: makeDraft(block, selection), preview };
     article.querySelectorAll('.rb-block-active').forEach((b) => b.classList.remove('rb-block-active'));
     block.classList.remove('rb-block-hover');
     block.classList.add('rb-block-active');
     hoverBtn.hidden = true;
     fab.hidden = true;
-    window.getSelection()?.removeAllRanges();
+    if (!preview) window.getSelection()?.removeAllRanges();
     renderPop();
-    pop.querySelector('.pop-compose textarea')?.focus();
+    if (!preview) pop.querySelector('.pop-compose textarea')?.focus();
   }
+
+  const pinPop = () => {
+    if (state.pop) state.pop.preview = false;
+  };
 
   function closePop() {
     if (!state.pop) return;

@@ -311,6 +311,7 @@ function layout({ title, group, nav, body, page, mermaid, rail, pager, hash = ''
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <title>${escapeHtml(title)} · ${escapeHtml(space ? space.title : SITE_TITLE)}</title>
 <script>${boot}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -489,6 +490,10 @@ function main() {
   const privateIds = spaces.filter((s) => !s.public).map((s) => s.id);
   writeFile('_routes.json', JSON.stringify({ version: 1, include: ['/api/*', ...privateIds.map((id) => `/${id}/*`)], exclude: [] }));
   writeFile('robots.txt', 'User-agent: *\nDisallow: /\n');
+  writeFile(
+    'favicon.svg',
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#1b1b1b"/><g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(4 4) scale(.667)"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></g></svg>'
+  );
   writeFile('_headers', '/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n');
   fs.mkdirSync(path.join(OUT_DIR, 'assets'), { recursive: true });
   for (const f of fs.readdirSync('assets')) fs.copyFileSync(path.join('assets', f), path.join(OUT_DIR, 'assets', f));

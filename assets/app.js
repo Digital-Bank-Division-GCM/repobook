@@ -92,6 +92,7 @@ import { initCR } from './cr.js';
     if (meEl && d.email) {
       meEl.textContent = initials(d.email);
       meEl.title = d.email;
+      setupMeMenu(meEl, d);
     }
     document.querySelectorAll('.cp-compose .avatar').forEach((a) => {
       a.textContent = initials(d.email);
@@ -693,6 +694,30 @@ import { initCR } from './cr.js';
     };
     canvas.addEventListener('scroll', update, { passive: true });
     update();
+  }
+
+  function setupMeMenu(btn, d) {
+    const logout = el('button', { class: 'menu-item', type: 'button' }, 'Гарах');
+    logout.addEventListener('click', async () => {
+      try {
+        await fetch('/cdn-cgi/access/logout', { credentials: 'same-origin', redirect: 'manual' });
+      } catch {}
+      location.href = d.teamDomain ? `https://${d.teamDomain}/cdn-cgi/access/logout` : '/';
+    });
+    const menu = el(
+      'div',
+      { class: 'me-menu', role: 'menu', hidden: true },
+      el('div', { class: 'me-email' }, d.email),
+      el('div', { class: 'me-role' }, d.editor ? 'Merge хийх эрхтэй' : 'Уншигч, comment бичигч'),
+      logout
+    );
+    btn.after(menu);
+    btn.addEventListener('click', () => {
+      menu.hidden = !menu.hidden;
+    });
+    document.addEventListener('mousedown', (e) => {
+      if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) menu.hidden = true;
+    });
   }
 
   function setupFind() {

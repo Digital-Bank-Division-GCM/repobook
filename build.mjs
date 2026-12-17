@@ -248,7 +248,7 @@ function layout({ title, group, nav, body, page, mermaid, rail, pager, hash = ''
 <button class="icon-btn comments-toggle" type="button" title="Comments">${svg('message')}<span class="count" id="rb-count"></span></button>
 <button class="tb-btn cr-toggle" type="button" title="Change requests">${svg('review')}<span class="tb-label">Change requests</span><span class="count" id="rb-cr-count"></span></button>
 <button class="tb-btn primary edit-btn" type="button" title="Засах">${svg('pencil')}<span class="tb-label">Засах</span></button>
-<span class="me" id="rb-me"></span>
+<button class="me" id="rb-me" type="button" aria-haspopup="menu"></button>
 </header>
 <div class="workspace">
 <aside class="sidebar" aria-label="Хуудсууд">

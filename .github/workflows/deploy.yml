@@ -16,30 +16,22 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    env:
-      CONTENT_REPO: ${{ vars.CONTENT_REPO || 'Digital-Bank-Division-GCM/IAM' }}
-      CONTENT_REF: ${{ vars.CONTENT_REF || 'master' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/checkout@v4
-        with:
-          repository: ${{ env.CONTENT_REPO }}
-          ref: ${{ env.CONTENT_REF }}
-          token: ${{ secrets.CONTENT_TOKEN }}
-          path: content
-
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
 
       - run: npm install --no-audit --no-fund --registry=https://registry.npmjs.org/
 
+      - run: node fetch-spaces.mjs
+        env:
+          CONTENT_TOKEN: ${{ secrets.CONTENT_TOKEN }}
+
       - run: node build.mjs
         env:
-          CONTENT_DIR: content
           SITE_TITLE: ${{ vars.SITE_TITLE || 'DBD Docs' }}
-          CONTENT_REPO_URL: https://github.com/${{ env.CONTENT_REPO }}/blob/${{ env.CONTENT_REF }}
 
       - run: npx wrangler d1 migrations apply repobook --remote
         env:

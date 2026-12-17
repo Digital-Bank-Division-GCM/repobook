@@ -45,7 +45,9 @@ export async function onRequestPost(context) {
   if (!title) return json({ error: 'title required' }, 400);
   const edits = cleanEdits(input.edits || {});
   if (!edits) return json({ error: 'bad edits' }, 400);
-  const res = await context.env.ASSETS.fetch(new URL(`/src-md/${page}`, context.request.url));
+  const slash = page.indexOf('/');
+  if (slash < 1) return json({ error: 'bad page' }, 400);
+  const res = await context.env.ASSETS.fetch(new URL(`/${page.slice(0, slash)}/src-md/${page.slice(slash + 1)}`, context.request.url));
   if (!res.ok) return json({ error: 'page source not found' }, 404);
   const base = await res.text();
   const baseHash = await sha16(base);

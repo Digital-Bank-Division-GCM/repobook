@@ -56,6 +56,28 @@ export function ago(iso) {
 }
 
 export const pageUrl = (file) => '/' + file.replace(/(^|\/)README\.md$/i, '$1').replace(/\.md$/i, '');
+
+export const srcUrl = (key) => {
+  const i = key.indexOf('/');
+  return `/${key.slice(0, i)}/src-md/${key.slice(i + 1)}`;
+};
+
+export const isSpecialPage = (page) => !page || page.startsWith('__');
+
+let indexPromise = null;
+export function loadIndexes() {
+  if (!indexPromise) {
+    const ids = (document.body.dataset.spaces || '').split(',').filter(Boolean);
+    indexPromise = Promise.all(
+      ids.map((id) =>
+        fetch(`/${id}/search.json`, { credentials: 'same-origin', redirect: 'manual' })
+          .then((r) => (r.ok ? r.json() : []))
+          .catch(() => [])
+      )
+    ).then((lists) => lists.flat());
+  }
+  return indexPromise;
+}
 export const initials = (email) => (email || '?').slice(0, 1).toUpperCase();
 export const shortName = (email) => (email || '').split('@')[0];
 export const avatar = (email) => el('span', { class: 'avatar', title: email }, initials(email));

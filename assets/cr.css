@@ -79,8 +79,8 @@ html:not(.panel-closed) .comments-toggle.on {
 .mode-cr .comments-toggle,
 .mode-edit .edit-btn,
 .mode-cr .edit-btn,
-body[data-page="__all"] .comments-toggle,
-body[data-page="__all"] .edit-btn,
+body[data-page^="__"] .comments-toggle,
+body[data-page^="__"] .edit-btn,
 body[data-editable="0"] .edit-btn {
   display: none;
 }
@@ -647,6 +647,114 @@ button.me:empty {
 
 .login-cta {
   margin-top: 16px;
+}
+
+.space-switch {
+  position: relative;
+}
+
+.space-switch button.space {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.space-switch button.space:hover {
+  background: var(--hover);
+}
+
+.space-switch .caret {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+
+.space-menu {
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 220px;
+}
+
+.space-menu .menu-item {
+  text-decoration: none;
+}
+
+.space-menu .menu-item.checked {
+  background: var(--active);
+}
+
+.space-menu .menu-item .ico {
+  color: var(--muted);
+}
+
+.space-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.doc a.space-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.doc a.space-card:hover {
+  border-color: var(--faint);
+  background: var(--hover);
+}
+
+.space-card-ic {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--active);
+}
+
+.space-card-title {
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.space-lock {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  vertical-align: 2px;
+}
+
+.space-card-desc {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.space-card-meta {
+  margin-top: 4px;
+  color: var(--faint);
+  font-size: 12.5px;
 }
 
 .me-menu {

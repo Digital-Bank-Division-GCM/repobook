@@ -1,4 +1,4 @@
-import { el, icon, ago, pageUrl, initials, shortName, avatar, store, api, me, emptyState, AuthError, login, loginBox } from './ui.js';
+import { el, icon, ago, pageUrl, initials, shortName, avatar, store, api, me, emptyState, AuthError, login, loginBox, isSpecialPage, loadIndexes } from './ui.js';
 import { initCR } from './cr.js';
 
 (() => {
@@ -10,7 +10,8 @@ import { initCR } from './cr.js';
   const article = document.querySelector('article.doc');
   const BLOCKS = 'p, li, h1, h2, h3, h4, h5, h6, blockquote, pre, table, figure, img';
   const params = new URLSearchParams(location.search);
-  const MODE = PAGE !== '__all' && params.has('edit') ? 'edit' : PAGE !== '__all' && params.has('cr') ? 'cr' : 'view';
+  const SPECIAL = isSpecialPage(PAGE);
+  const MODE = !SPECIAL && params.has('edit') ? 'edit' : !SPECIAL && params.has('cr') ? 'cr' : 'view';
   const savedMode = store.get('rb-panel-mode');
   const state = {
     threads: [],
@@ -20,7 +21,7 @@ import { initCR } from './cr.js';
     pop: null,
     me: '',
     anon: false,
-    panelMode: MODE !== 'view' ? 'cr' : PAGE === '__all' ? 'crs' : savedMode === 'crs' ? 'crs' : 'comments',
+    panelMode: MODE !== 'view' ? 'cr' : SPECIAL ? 'crs' : savedMode === 'crs' ? 'crs' : 'comments',
   };
   document.body.classList.add('mode-' + MODE);
 
@@ -53,23 +54,23 @@ import { initCR } from './cr.js';
   }
 
   function showPanel() {
-    if (state.panelMode === 'comments' && MODE === 'view' && PAGE !== '__all') renderPanel();
+    if (state.panelMode === 'comments' && MODE === 'view' && !SPECIAL) renderPanel();
     else cr.renderPanel(state.panelMode);
     syncToggles();
   }
 
   function openPanel(mode) {
     state.panelMode = mode;
-    if (MODE === 'view' && PAGE !== '__all') store.set('rb-panel-mode', mode);
+    if (MODE === 'view' && !SPECIAL) store.set('rb-panel-mode', mode);
     root.classList.remove('panel-closed');
-    if (window.innerWidth >= 1100 && PAGE !== '__all') store.set('rb-panel', '1');
+    if (window.innerWidth >= 1100 && !SPECIAL) store.set('rb-panel', '1');
     showPanel();
     window.dispatchEvent(new Event('resize'));
   }
 
   function closePanel() {
     root.classList.add('panel-closed');
-    if (window.innerWidth >= 1100 && PAGE !== '__all') store.set('rb-panel', '0');
+    if (window.innerWidth >= 1100 && !SPECIAL) store.set('rb-panel', '0');
     syncToggles();
     window.dispatchEvent(new Event('resize'));
   }
@@ -104,10 +105,12 @@ import { initCR } from './cr.js';
     });
   });
 
-  if (PAGE === '__all') {
+  setupSpaceSwitch();
+
+  if (SPECIAL) {
     root.classList.add('panel-closed');
     syncToggles();
-    renderAllPage();
+    if (PAGE === '__all') renderAllPage();
     return;
   }
   if (!article || !panel || !pageEl) return;
@@ -714,10 +717,24 @@ import { initCR } from './cr.js';
     update();
   }
 
+  function setupSpaceSwitch() {
+    const wrap = document.querySelector('.space-switch');
+    if (!wrap) return;
+    const btn = wrap.querySelector('button.space');
+    const menu = wrap.querySelector('.space-menu');
+    btn.addEventListener('click', () => {
+      menu.hidden = !menu.hidden;
+    });
+    document.addEventListener('mousedown', (e) => {
+      if (!menu.hidden && !wrap.contains(e.target)) menu.hidden = true;
+    });
+  }
+
   function setupMeMenu(btn, d) {
     const logout = el('button', { class: 'menu-item', type: 'button' }, 'Гарах');
     logout.addEventListener('click', async () => {
       try {
+        await fetch('/api/logout', { method: 'POST', credentials: 'same-origin', redirect: 'manual' });
         await fetch('/cdn-cgi/access/logout', { credentials: 'same-origin', redirect: 'manual' });
       } catch {}
       location.href = d.teamDomain ? `https://${d.teamDomain}/cdn-cgi/access/logout` : '/';
@@ -811,7 +828,7 @@ import { initCR } from './cr.js';
     let results = [];
 
     async function ensureIndex() {
-      if (!index) index = await fetch('/search.json').then((r) => r.json()).catch(() => []);
+      if (!index) index = await loadIndexes();
       return index;
     }
 
@@ -851,7 +868,7 @@ import { initCR } from './cr.js';
             'a',
             { class: 'search-item' + (i === active ? ' active' : ''), href: r.url },
             el('div', { class: 'si-title' }, icon('file'), el('span', {}, highlightText(r.title, q))),
-            el('div', { class: 'si-path' }, r.group),
+            el('div', { class: 'si-path' }, [r.space, r.group].filter(Boolean).join(' · ')),
             el('div', { class: 'si-snip' }, highlightText(r.snip, q))
           )
         )
@@ -873,6 +890,7 @@ import { initCR } from './cr.js';
             url: p.u,
             title: p.t,
             group: p.g,
+            space: p.s,
             snip: heading && !inTitle ? heading : snippet(p.x, q),
             score: (inTitle ? 3 : 0) + (heading ? 2 : 0) + (inText ? 1 : 0),
           });

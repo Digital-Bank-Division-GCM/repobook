@@ -1,0 +1,22 @@
+{
+  "owner": "Digital-Bank-Division-GCM",
+  "discover": true,
+  "skip": ["repobook"],
+  "spaces": [
+    {
+      "repo": "IAM",
+      "id": "iam",
+      "ref": "master",
+      "title": "IAM",
+      "public": true,
+      "legacyRoot": true
+    },
+    {
+      "repo": "compag-v2-project-doc",
+      "id": "compag",
+      "ref": "main",
+      "title": "Compag v2",
+      "exclude": ["FULL_SPEC.md"]
+    }
+  ]
+}

@@ -1399,11 +1399,11 @@ html.panel-closed .comments-panel {
   border-radius: 10px;
 }
 
-body[data-page="__all"] .canvas-inner {
+body[data-page^="__"] .canvas-inner {
   grid-template-columns: minmax(0, 760px);
 }
 
-body[data-page="__all"] .rail {
+body[data-page^="__"] .rail {
   display: none;
 }
 

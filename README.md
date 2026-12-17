@@ -6,7 +6,9 @@ Git repo-ийн markdown баримтыг нэвтрэлттэй сайт бол
 
 | Хэсэг | Юу хийдэг |
 |---|---|
-| `build.mjs` | Агуулгын repo-ийн `SUMMARY.md`-ийн дагуу хуудсуудыг HTML болгоно. Зүүн цэс, хуудасны гарчиг, SVG, хүснэгт, mermaid. `SUMMARY.md`-д ороогүй `.md` руу заасан холбоосыг GitHub руу чиглүүлнэ. |
+| `spaces.json` | Space-уудын жагсаалт: `id` (хаяг `/<id>/`), `title`, `description`, `repo`, `ref`, `exclude` (цэсэнд оруулахгүй файлууд). |
+| `fetch-spaces.mjs` | CI-д space бүрийн repo-г `content/<id>`-д татна. Татаж чадаагүй space-ийг алгасаад бусдыг нь гаргана. |
+| `build.mjs` | Space бүрийг `/<id>/...` болгож HTML болгоно. Цэс нь repo-ийн `SUMMARY.md`-ээр, байхгүй бол хавтасны бүтэц, файлын эхний `#` гарчгаар автоматаар үүснэ. Эх `.md`, хайлтын индекс нь `/<id>/src-md/`, `/<id>/search.json` — space-ийг Access-ийн path-аар тусад нь хааж болно. `/` нь space-уудын нүүр. |
 | `assets/app.js` | Текстийг тэмдэглээд «Comment». Thread, хариулт, «Шийдсэн». Comment тухайн хуудас, тэмдэглэсэн текст (өмнөх, дараах текстийн хамт) дээр уягдана. Текст өөрчлөгдвөл «Тэмдэглэсэн текст өөрчлөгдсөн» гэж харуулна. |
 | `assets/cr.js` | Change request. «Засах» дарахад хуудас засварлах горимд орж, блок бүрийг Markdown-оор засна, устгана. Өөрчлөлт Draft change request болж автоматаар хадгалагдана. Draft → In review → Merged / Archived. Review хийх хүн өөрчлөгдсөн блокийг өмнөх хувилбартай нь харьцуулж, хэлэлцүүлэг бичнэ. |
 | `functions/api/*` | Comment, change request-ийн API (Cloudflare Pages Functions). |
@@ -36,7 +38,15 @@ Repobook агуулгын repo руу юу ч бичдэггүй. «Merge» да
 | PATCH | `/api/crs/{id}` | `{title, description, edits}` (зөвхөн үүсгэсэн хүн) эсвэл `{status}` |
 | POST | `/api/crs/{id}/comments` | `{body}` |
 
-`page` нь агуулгын repo дахь файлын зам, жишээ нь `docs/01-product/requirements.md`.
+`page` нь `<space id>/<repo дахь файлын зам>`, жишээ нь `iam/docs/01-product/requirements.md`.
+
+## Шинэ space нэмэх
+
+1. Repo-г GitHub-д байршуулна (одоогоор `Digital-Bank-Division-GCM` бүртгэлд, тухайн багийнхныг collaborator болгоно).
+2. `spaces.json`-д мөр нэмнэ.
+3. `CONTENT_TOKEN` (fine-grained) token-ий repository жагсаалтад шинэ repo-г нэмнэ (Contents: Read-only).
+4. Нэвтрэлттэй байлгах бол Access application-ий Destinations-д `repobook.pages.dev` / path `<id>` нэмнэ.
+5. Push хийхэд deploy ажиллана.
 
 ## Локалд ажиллуулах
 
@@ -44,10 +54,12 @@ Node 22 хэрэгтэй.
 
 ```
 npm install
-CONTENT_DIR=../iam node build.mjs
+SPACE_DIRS="iam=../iam;compag=../compag-v2-project-doc" node build.mjs
 npm run db:local
 npm run dev
 ```
+
+`SPACE_DIRS` өгөөгүй бол `content/<id>`-ээс уншина (`node fetch-spaces.mjs` татна). `.dev.vars`-д `ACCESS_TEAM_DOMAIN=""`, `ACCESS_AUD=""` тавьж локалд Access-ийг унтраана.
 
 http://localhost:8788 — локалд нэвтрэлтгүй, хэрэглэгч `dev@local` (эсвэл `X-Dev-User` header).
 
@@ -64,8 +76,8 @@ http://localhost:8788 — локалд нэвтрэлтгүй, хэрэглэг�
 5. GitHub repo-ийн Settings → Secrets and variables → Actions:
    - Secret `CLOUDFLARE_API_TOKEN` (Pages: Edit, D1: Edit эрхтэй API token)
    - Secret `CLOUDFLARE_ACCOUNT_ID`
-   - Secret `CONTENT_TOKEN` — агуулгын repo-г унших эрхтэй fine-grained token
-   - Variable `CONTENT_REPO` (анхдагч `Digital-Bank-Division-GCM/IAM`), `CONTENT_REF` (анхдагч `master`), `SITE_TITLE`
+   - Secret `CONTENT_TOKEN` — `spaces.json` дахь repo-уудыг унших эрхтэй fine-grained token
+   - Variable `SITE_TITLE` (заавал биш)
 6. Actions → deploy → Run workflow.
 
 ## Синк

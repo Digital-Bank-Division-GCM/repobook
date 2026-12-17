@@ -1,5 +1,5 @@
 import { Marked } from './marked.esm.js';
-import { el, icon, ago, pageUrl, shortName, avatar, api, me, textBox, emptyState, store, AuthError, login, loginBox } from './ui.js';
+import { el, icon, ago, pageUrl, srcUrl, isSpecialPage, loadIndexes, shortName, avatar, api, me, textBox, emptyState, store, AuthError, login, loginBox } from './ui.js';
 
 const STATUS = {
   draft: { label: 'Draft', icon: 'draft' },
@@ -91,9 +91,8 @@ export function initCR(ctx) {
   let titlesPromise = null;
   function pageTitles() {
     if (!titlesPromise)
-      titlesPromise = fetch('/search.json')
-        .then((r) => r.json())
-        .then((a) => new Map(a.map((p) => [p.f, p.t])))
+      titlesPromise = loadIndexes()
+        .then((a) => new Map(a.map((p) => [p.f, p.s ? `${p.s} · ${p.t}` : p.t])))
         .catch(() => new Map());
     return titlesPromise;
   }
@@ -181,7 +180,7 @@ export function initCR(ctx) {
         },
         'Миний'
       ),
-      PAGE !== '__all'
+      !isSpecialPage(PAGE)
         ? el(
             'button',
             {
@@ -203,7 +202,7 @@ export function initCR(ctx) {
     const q = new URLSearchParams();
     if (list.status.length) q.set('status', list.status.join(','));
     if (list.mine) q.set('mine', '1');
-    if (list.thisPage && PAGE !== '__all') q.set('page', PAGE);
+    if (list.thisPage && !isSpecialPage(PAGE)) q.set('page', PAGE);
     Promise.all([api('/api/crs?' + q), pageTitles()])
       .then(([{ crs }, titles]) => {
         if (seq !== renderSeq) return;
@@ -524,7 +523,7 @@ export function initCR(ctx) {
 
   async function merge() {
     const name = PAGE.split('/').pop();
-    if (!confirm(`«${name}» файлын шинэ хувилбар татагдана.\nТүүнийг IAM repo-ийн ${PAGE} файлд хуулж commit хийнэ үү.\n\nMerged гэж тэмдэглэх үү?`)) return;
+    if (!confirm(`«${name}» файлын шинэ хувилбар татагдана.\nТүүнийг repo-ийн ${PAGE.slice(PAGE.indexOf('/') + 1)} файлд хуулж commit хийнэ үү.\n\nMerged гэж тэмдэглэх үү?`)) return;
     download();
     await setStatus('merged');
   }
@@ -724,7 +723,7 @@ export function initCR(ctx) {
         cur.edits = { ...data.cr.edits };
         cur.stale = data.cr.base_hash !== SRC_HASH;
       } else if (MODE === 'edit') {
-        const res = await fetch('/src-md/' + PAGE, { credentials: 'same-origin' });
+        const res = await fetch(srcUrl(PAGE), { credentials: 'same-origin' });
         if (!res.ok) throw new Error('Эх файл олдсонгүй.');
         cur.base = await res.text();
         cur.cr = { title: defaultTitle(), description: '', status: 'draft', comments: [] };

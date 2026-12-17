@@ -5,10 +5,10 @@ pages_build_output_dir = "dist"
 [[d1_databases]]
 binding = "DB"
 database_name = "repobook"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "c14567fc-962b-49c6-9e27-1d639c6dfa6c"
 migrations_dir = "migrations"
 
 [vars]
-ACCESS_TEAM_DOMAIN = ""
-ACCESS_AUD = ""
+ACCESS_TEAM_DOMAIN = "repobook-pages.cloudflareaccess.com"
+ACCESS_AUD = "72f17060750a3d6cff09bdf0fca48f8577951739e50b30855b3eff41ce0fb4f1"
 EDITORS = ""

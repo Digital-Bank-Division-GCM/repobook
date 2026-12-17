@@ -1,0 +1,1 @@
+ALTER TABLE threads ADD COLUMN kind TEXT NOT NULL DEFAULT 'text';

@@ -1,6 +1,6 @@
 {
   "owner": "Digital-Bank-Division-GCM",
-  "discover": true,
+  "discover": ["Digital-Bank-Division-GCM", "Grapecity-Mongolia-LLC"],
   "skip": ["repobook"],
   "tokens": {
     "Grapecity-Mongolia-LLC": "CONTENT_TOKEN_ORG"

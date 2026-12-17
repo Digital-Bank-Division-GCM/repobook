@@ -42,7 +42,7 @@ Repobook агуулгын repo руу юу ч бичдэггүй. «Merge» да
 
 ## Шинэ space нэмэх
 
-- `Digital-Bank-Division-GCM` бүртгэлийн repo: юу ч хийхгүй. Үндсэн хавтсандаа `SUMMARY.md` эсвэл `docs/`-тэй бол дараагийн deploy-д автоматаар нэмэгдэнэ (`CONTENT_TOKEN` — All repositories, Contents: Read-only).
+- `spaces.json`-ийн `discover` жагсаалтад байгаа эзэмшигчийн (одоо `Digital-Bank-Division-GCM`, байгууллага `Grapecity-Mongolia-LLC`) repo: юу ч хийхгүй. Үндсэн хавтсандаа `SUMMARY.md` эсвэл `docs/`-тэй бол дараагийн deploy-д автоматаар нэмэгдэнэ. Тухайн эзэмшигчийн token нь All repositories, Contents: Read-only байна. Хүн нэмэх: байгууллага руу урина (Member privileges-д private repo үүсгэх эрхтэй), имэйлийг Access-ийн policy-д нэмнэ.
 - Өөр эзэмшигчийн (жишээ нь байгууллага `Grapecity-Mongolia-LLC`) repo: `spaces.json`-ийн `spaces`-д `owner`, `repo` бүхий мөр нэмнэ. Тэр эзэмшигчийн token-ийг `tokens`-д заасан secret-д (`CONTENT_TOKEN_ORG`) хадгална — Resource owner нь тухайн байгууллага, repo-г сонгосон, Contents: Read-only. Шинэ secret нэр нэмбэл `.github/workflows/deploy.yml`-д мөн дамжуулна.
 - Space анхдагчаар нэвтрэлттэй. Нийтэд нээх бол `"public": true`.
 - Deploy-ийн `fetch-spaces.mjs` алхам татаж чадаагүй repo-гийн шалтгааныг (git алдаа, API статус) анхааруулгаар бичнэ.

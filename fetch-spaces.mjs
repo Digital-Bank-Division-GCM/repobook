@@ -32,19 +32,24 @@ function slug(name) {
     .replace(/^-+|-+$/g, '');
 }
 
-async function discover() {
+async function discover(who) {
+  const info = await gh(`/users/${who}`, who);
   const repos = [];
   for (let page = 1; page <= 5; page++) {
-    const batch = await gh(`/user/repos?per_page=100&page=${page}&affiliation=owner`, owner);
+    const url =
+      info.type === 'Organization'
+        ? `/orgs/${who}/repos?type=all&per_page=100&page=${page}`
+        : `/user/repos?per_page=100&page=${page}&affiliation=owner`;
+    const batch = await gh(url, who);
     repos.push(...batch);
     if (batch.length < 100) break;
   }
-  return repos.filter((r) => r.owner?.login?.toLowerCase() === owner.toLowerCase());
+  return repos.filter((r) => r.owner?.login?.toLowerCase() === who.toLowerCase());
 }
 
 async function looksLikeDocs(repo) {
   try {
-    const list = await gh(`/repos/${repo.full_name}/contents?ref=${encodeURIComponent(repo.default_branch)}`, owner);
+    const list = await gh(`/repos/${repo.full_name}/contents?ref=${encodeURIComponent(repo.default_branch)}`, repo.owner.login);
     return list.some((f) => (f.type === 'file' && f.name === 'SUMMARY.md') || (f.type === 'dir' && f.name === 'docs'));
   } catch {
     return false;
@@ -55,13 +60,16 @@ async function resolveSpaces() {
   const skip = new Set((config.skip || []).map((s) => s.toLowerCase()));
   const configured = (config.spaces || []).map((s) => ({ ...s, owner: s.owner || owner }));
   const listed = new Set(configured.map((s) => `${s.owner}/${s.repo}`.toLowerCase()));
+  const discoverOwners = Array.isArray(config.discover) ? config.discover : config.discover ? [owner] : [];
   let repos = [];
-  if (config.discover && tokenFor(owner)) {
+  for (const who of discoverOwners) {
+    if (!tokenFor(who)) continue;
     try {
-      repos = await discover();
-      console.log(`discovered ${repos.length} repos in ${owner}: ${repos.map((r) => r.name).join(', ')}`);
+      const found = await discover(who);
+      repos.push(...found);
+      console.log(`discovered ${found.length} repos in ${who}: ${found.map((r) => r.name).join(', ')}`);
     } catch (e) {
-      console.log(`::warning::repo discovery failed (${e.message}); using spaces.json only`);
+      console.log(`::warning::repo discovery in ${who} failed (${e.message})`);
     }
   }
   const meta = new Map(repos.map((r) => [r.full_name.toLowerCase(), r]));
@@ -73,7 +81,7 @@ async function resolveSpaces() {
   for (const r of repos) {
     if (listed.has(r.full_name.toLowerCase()) || skip.has(r.name.toLowerCase()) || r.archived || r.fork) continue;
     if (!(await looksLikeDocs(r))) continue;
-    spaces.push({ owner, repo: r.name, id: slug(r.name), title: r.name, ref: r.default_branch, description: r.description || '', public: false });
+    spaces.push({ owner: r.owner.login, repo: r.name, id: slug(r.name), title: r.name, ref: r.default_branch, description: r.description || '', public: false });
   }
   const seen = new Set();
   return spaces.filter((s) => {

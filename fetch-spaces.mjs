@@ -54,6 +54,7 @@ async function resolveSpaces() {
   if (config.discover && token) {
     try {
       repos = await discover();
+      console.log(`discovered ${repos.length} repos: ${repos.map((r) => r.name).join(', ')}`);
     } catch (e) {
       console.log(`::warning::repo discovery failed (${e.message}); using spaces.json only`);
     }
@@ -85,6 +86,22 @@ const spaces = await resolveSpaces();
 fs.rmSync(root, { recursive: true, force: true });
 fs.mkdirSync(root, { recursive: true });
 
+const hide = (text) => (token ? String(text).split(token).join('***') : String(text));
+
+async function apiStatus(repo) {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'repobook-ci', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    });
+    const body = res.ok ? await res.json() : null;
+    return `api ${res.status}${body ? ` owner=${body.owner?.login} private=${body.private} default=${body.default_branch}` : ''}`;
+  } catch (e) {
+    return `api error ${e.message}`;
+  }
+}
+
+console.log(`token: ${token ? 'set' : 'missing'}; spaces: ${spaces.map((s) => `${s.id}=${s.repo}@${s.ref}`).join(', ')}`);
+
 const fetched = [];
 for (const s of spaces) {
   const auth = token ? `x-access-token:${token}@` : '';
@@ -93,8 +110,9 @@ for (const s of spaces) {
     execFileSync('git', ['clone', '--quiet', '--depth', '1', '--branch', s.ref, url, path.join(root, s.id)], { stdio: ['ignore', 'ignore', 'pipe'] });
     fetched.push(s);
     console.log(`fetched ${s.id} (${owner}/${s.repo}@${s.ref})${s.public ? ' public' : ''}`);
-  } catch {
-    console.log(`::warning::could not fetch ${s.id} (${owner}/${s.repo}); check CONTENT_TOKEN access`);
+  } catch (e) {
+    const reason = hide((e.stderr || e.message || '').toString().trim().split('\n').slice(-3).join(' | '));
+    console.log(`::warning::could not fetch ${s.id} (${owner}/${s.repo}@${s.ref}): ${reason}; ${await apiStatus(s.repo)}`);
   }
 }
 if (!fetched.length) process.exit(1);

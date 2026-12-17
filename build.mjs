@@ -481,6 +481,10 @@ function main() {
   );
   const redirects = spaces.filter((s) => s.legacyRoot).map((s) => `/docs/* /${s.id}/docs/:splat 301`);
   if (redirects.length) writeFile('_redirects', redirects.join('\n') + '\n');
+  writeFile(
+    '404.html',
+    layout({ title: 'Хуудас олдсонгүй', group: '', nav: spacesNav(spaces), body: '<h1>Хуудас олдсонгүй</h1><p>Энэ хаягаар хуудас алга. <a href="/">Нүүр хуудас</a> руу буцна уу.</p>', page: '__404', mermaid: false, rail: '', pager: '', spaces })
+  );
   writeFile('spaces-meta.json', JSON.stringify(spaces.map((s) => ({ id: s.id, title: s.title, public: !!s.public }))));
   const privateIds = spaces.filter((s) => !s.public).map((s) => s.id);
   writeFile('_routes.json', JSON.stringify({ version: 1, include: ['/api/*', ...privateIds.map((id) => `/${id}/*`)], exclude: [] }));

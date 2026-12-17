@@ -228,6 +228,7 @@ function layout({ title, group, nav, body, page, mermaid, rail, pager, hash = ''
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>${escapeHtml(title)} · ${escapeHtml(SITE_TITLE)}</title>
 <script>${boot}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -334,6 +335,8 @@ function main() {
     layout({ title: 'Бүх comment', group: '', nav: navHtml(groups, ''), body: '<h1>Бүх comment</h1><div id="rb-all"></div>', page: '__all', mermaid: false, rail: '', pager: '' })
   );
   writeFile('search.json', JSON.stringify(index));
+  writeFile('robots.txt', 'User-agent: *\nDisallow: /\n');
+  writeFile('_headers', '/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n');
   copyAssets(CONTENT_DIR);
   fs.mkdirSync(path.join(OUT_DIR, 'assets'), { recursive: true });
   for (const f of fs.readdirSync('assets')) fs.copyFileSync(path.join('assets', f), path.join(OUT_DIR, 'assets', f));

@@ -645,6 +645,10 @@ button.me:empty {
   display: none;
 }
 
+.login-cta {
+  margin-top: 16px;
+}
+
 .me-menu {
   position: absolute;
   top: 48px;

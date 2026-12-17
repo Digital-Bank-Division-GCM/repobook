@@ -1,4 +1,4 @@
-import { el, icon, ago, pageUrl, initials, shortName, avatar, store, api, me, emptyState } from './ui.js';
+import { el, icon, ago, pageUrl, initials, shortName, avatar, store, api, me, emptyState, AuthError, login, loginBox } from './ui.js';
 import { initCR } from './cr.js';
 
 (() => {
@@ -19,6 +19,7 @@ import { initCR } from './cr.js';
     showResolved: false,
     pop: null,
     me: '',
+    anon: false,
     panelMode: MODE !== 'view' ? 'cr' : PAGE === '__all' ? 'crs' : savedMode === 'crs' ? 'crs' : 'comments',
   };
   document.body.classList.add('mode-' + MODE);
@@ -93,6 +94,9 @@ import { initCR } from './cr.js';
       meEl.textContent = initials(d.email);
       meEl.title = d.email;
       setupMeMenu(meEl, d);
+    } else if (meEl) {
+      state.anon = true;
+      meEl.replaceWith(el('button', { class: 'tb-btn login-btn', type: 'button', onclick: login }, 'Нэвтрэх'));
     }
     document.querySelectorAll('.cp-compose .avatar').forEach((a) => {
       a.textContent = initials(d.email);
@@ -312,6 +316,7 @@ import { initCR } from './cr.js';
   });
   hoverBtn.addEventListener('mousedown', (e) => e.preventDefault());
   hoverBtn.addEventListener('click', () => {
+    if (state.anon) return login();
     if (hoverBlock) openPop(hoverBlock, null);
   });
 
@@ -507,6 +512,13 @@ import { initCR } from './cr.js';
   }
 
   async function renderPanel() {
+    if (state.anon) {
+      panel.replaceChildren(
+        el('div', { class: 'cp-head' }, el('span', { class: 'cp-title' }, 'Comments'), el('span', { class: 'grow' }), el('button', { class: 'icon-btn tiny', type: 'button', title: 'Хаах', onclick: () => closePanel() }, icon('x'))),
+        loginBox('Comment харах, бичихийн тулд нэвтэрнэ үү', 'Баримтыг нэвтрэлтгүй уншиж болно. Comment-д имэйлээр ирэх кодоор нэвтэрнэ.')
+      );
+      return;
+    }
     const open = state.threads.filter((t) => t.status === 'open').length;
     const tabs = el(
       'div',
@@ -612,6 +624,11 @@ import { initCR } from './cr.js';
       if (state.panelMode === 'comments') renderPanel();
       renderPop();
     } catch (e) {
+      if (e instanceof AuthError) {
+        state.anon = true;
+        if (state.panelMode === 'comments') renderPanel();
+        return;
+      }
       if (state.panelMode === 'comments') panel.replaceChildren(el('div', { class: 'cp-head' }, el('span', { class: 'cp-title' }, 'Comments')), el('p', { class: 'error pad' }, e.message));
     }
   }
@@ -621,6 +638,7 @@ import { initCR } from './cr.js';
   let pendingSel = null;
   fab.addEventListener('mousedown', (e) => e.preventDefault());
   fab.addEventListener('click', () => {
+    if (state.anon) return login();
     if (pendingSel) openPop(pendingSel.block, { start: pendingSel.start, end: pendingSel.end });
   });
 
@@ -781,7 +799,7 @@ import { initCR } from './cr.js';
         )
       );
     } catch (e) {
-      host.replaceChildren(el('p', { class: 'error' }, e.message));
+      host.replaceChildren(e instanceof AuthError ? loginBox('Comment харахын тулд нэвтэрнэ үү', 'Имэйлээр ирэх кодоор нэвтэрнэ.') : el('p', { class: 'error' }, e.message));
     }
   }
 

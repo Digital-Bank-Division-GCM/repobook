@@ -75,12 +75,24 @@ export const store = {
   },
 };
 
+export class AuthError extends Error {}
+
 export async function api(path, opts = {}) {
-  const res = await fetch(path, { credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, ...opts });
-  if (res.status === 401) throw new Error('Нэвтрэх шаардлагатай.');
+  const res = await fetch(path, { credentials: 'same-origin', redirect: 'manual', headers: { 'Content-Type': 'application/json' }, ...opts });
+  if (res.type === 'opaqueredirect' || res.status === 0 || res.status === 401) throw new AuthError('Нэвтрэх шаардлагатай.');
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || res.statusText);
   return data;
+}
+
+export function login() {
+  location.href = '/api/login?next=' + encodeURIComponent(location.pathname + location.search + location.hash);
+}
+
+export function loginBox(title, text) {
+  const box = emptyState(title, text);
+  box.append(el('button', { class: 'btn primary login-cta', type: 'button', onclick: login }, 'Нэвтрэх'));
+  return box;
 }
 
 let mePromise = null;

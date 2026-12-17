@@ -1,5 +1,5 @@
 import { Marked } from './marked.esm.js';
-import { el, icon, ago, pageUrl, shortName, avatar, api, me, textBox, emptyState, store } from './ui.js';
+import { el, icon, ago, pageUrl, shortName, avatar, api, me, textBox, emptyState, store, AuthError, login, loginBox } from './ui.js';
 
 const STATUS = {
   draft: { label: 'Draft', icon: 'draft' },
@@ -117,6 +117,7 @@ export function initCR(ctx) {
       const mine = crs.find((c) => c.base_hash === SRC_HASH && c.created_by === email);
       location.href = `${location.pathname}?edit=${mine ? mine.id : 'new'}`;
     } catch (e) {
+      if (e instanceof AuthError) return login();
       alert(e.message);
     }
   }
@@ -236,7 +237,12 @@ export function initCR(ctx) {
         );
       })
       .catch((e) => {
-        if (seq === renderSeq) host.replaceChildren(el('p', { class: 'error pad' }, e.message));
+        if (seq === renderSeq)
+          host.replaceChildren(
+            e instanceof AuthError
+              ? loginBox('Change request харахын тулд нэвтэрнэ үү', 'Баримтыг нэвтрэлтгүй уншиж болно. Засварт имэйлээр ирэх кодоор нэвтэрнэ.')
+              : el('p', { class: 'error pad' }, e.message)
+          );
       });
   }
 
@@ -700,6 +706,7 @@ export function initCR(ctx) {
     try {
       const id = params.get(MODE === 'edit' ? 'edit' : 'cr');
       if (MODE === 'edit' && !EDITABLE) throw new Error('Энэ хуудсыг засварлах боломжгүй.');
+      if (MODE === 'edit' && !(await me()).email) throw new AuthError('Нэвтрэх шаардлагатай.');
       if (id && id !== 'new') {
         const data = await api(`/api/crs/${encodeURIComponent(id)}`);
         if (data.cr.page !== PAGE) {
@@ -729,6 +736,10 @@ export function initCR(ctx) {
       for (const i of editKeys()) setBlock(i);
       if (MODE === 'edit') bindEditing();
     } catch (e) {
+      if (e instanceof AuthError) {
+        login();
+        return;
+      }
       cur.error = e.message;
     }
     refreshChrome();

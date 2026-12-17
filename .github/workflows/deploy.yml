@@ -28,6 +28,7 @@ jobs:
       - run: node fetch-spaces.mjs
         env:
           CONTENT_TOKEN: ${{ secrets.CONTENT_TOKEN }}
+          CONTENT_TOKEN_ORG: ${{ secrets.CONTENT_TOKEN_ORG }}
 
       - run: node build.mjs
         env:

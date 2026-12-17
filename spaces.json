@@ -2,6 +2,9 @@
   "owner": "Digital-Bank-Division-GCM",
   "discover": true,
   "skip": ["repobook"],
+  "tokens": {
+    "Grapecity-Mongolia-LLC": "CONTENT_TOKEN_ORG"
+  },
   "spaces": [
     {
       "repo": "IAM",
@@ -12,6 +15,7 @@
       "legacyRoot": true
     },
     {
+      "owner": "Grapecity-Mongolia-LLC",
       "repo": "compag-v2-project-doc",
       "id": "compag",
       "ref": "main",

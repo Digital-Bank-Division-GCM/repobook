@@ -385,7 +385,7 @@ function loadSpaces() {
   const useResolved = !process.env.SPACE_DIRS && fs.existsSync(resolvedFile);
   const raw = JSON.parse(readText(useResolved ? resolvedFile : path.resolve('spaces.json')));
   const owner = raw.owner;
-  const config = (raw.spaces || []).map((s) => ({ ...s, id: s.id || s.repo.toLowerCase().replace(/[^a-z0-9-]+/g, '-'), fullRepo: `${owner}/${s.repo}` }));
+  const config = (raw.spaces || []).map((s) => ({ ...s, id: s.id || s.repo.toLowerCase().replace(/[^a-z0-9-]+/g, '-'), fullRepo: `${s.owner || owner}/${s.repo}` }));
   const overrides = new Map(
     (process.env.SPACE_DIRS || '')
       .split(';')

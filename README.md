@@ -42,11 +42,10 @@ Repobook агуулгын repo руу юу ч бичдэггүй. «Merge» да
 
 ## Шинэ space нэмэх
 
-1. Repo-г GitHub-д байршуулна (одоогоор `Digital-Bank-Division-GCM` бүртгэлд, тухайн багийнхныг collaborator болгоно).
-2. `spaces.json`-д мөр нэмнэ.
-3. `CONTENT_TOKEN` (fine-grained) token-ий repository жагсаалтад шинэ repo-г нэмнэ (Contents: Read-only).
-4. Нэвтрэлттэй байлгах бол Access application-ий Destinations-д `repobook.pages.dev` / path `<id>` нэмнэ.
-5. Push хийхэд deploy ажиллана.
+- `Digital-Bank-Division-GCM` бүртгэлийн repo: юу ч хийхгүй. Үндсэн хавтсандаа `SUMMARY.md` эсвэл `docs/`-тэй бол дараагийн deploy-д автоматаар нэмэгдэнэ (`CONTENT_TOKEN` — All repositories, Contents: Read-only).
+- Өөр эзэмшигчийн (жишээ нь байгууллага `Grapecity-Mongolia-LLC`) repo: `spaces.json`-ийн `spaces`-д `owner`, `repo` бүхий мөр нэмнэ. Тэр эзэмшигчийн token-ийг `tokens`-д заасан secret-д (`CONTENT_TOKEN_ORG`) хадгална — Resource owner нь тухайн байгууллага, repo-г сонгосон, Contents: Read-only. Шинэ secret нэр нэмбэл `.github/workflows/deploy.yml`-д мөн дамжуулна.
+- Space анхдагчаар нэвтрэлттэй. Нийтэд нээх бол `"public": true`.
+- Deploy-ийн `fetch-spaces.mjs` алхам татаж чадаагүй repo-гийн шалтгааныг (git алдаа, API статус) анхааруулгаар бичнэ.
 
 ## Локалд ажиллуулах
 

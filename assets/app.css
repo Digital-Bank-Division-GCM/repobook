@@ -1482,3 +1482,126 @@ body[data-page^="__"] .rail {
     grid-template-columns: 1fr;
   }
 }
+
+.mode-view .doc img,
+.mode-cr .doc img,
+.mode-view .doc .mermaid svg,
+.mode-cr .doc .mermaid svg {
+  cursor: zoom-in;
+}
+
+.rb-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: rgba(17, 17, 17, 0.96);
+}
+
+.rb-zoom[hidden] {
+  display: none;
+}
+
+body.rb-zoom-open {
+  overflow: hidden;
+}
+
+.rb-zoom-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 20px;
+  background: #111;
+  color: #ececec;
+}
+
+.rb-zoom-caption {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.rb-zoom-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.rb-zoom-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #ececec;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.rb-zoom-btn:hover,
+.rb-zoom-btn:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+  outline: none;
+}
+
+.rb-zoom-btn[hidden] {
+  display: none;
+}
+
+.rb-zoom-btn .ico {
+  width: 18px;
+  height: 18px;
+}
+
+.rb-zoom-level {
+  min-width: 52px;
+  text-align: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-zoom-stage {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+
+.rb-zoom-stage.grabbing {
+  cursor: grabbing;
+}
+
+.rb-zoom-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@media (max-width: 640px) {
+  .rb-zoom-caption {
+    display: none;
+  }
+
+  .rb-zoom-bar {
+    justify-content: flex-end;
+  }
+}

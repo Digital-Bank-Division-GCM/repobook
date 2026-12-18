@@ -1,5 +1,6 @@
 import { el, icon, ago, pageUrl, initials, shortName, avatar, store, api, me, emptyState, AuthError, login, loginBox, isSpecialPage, loadIndexes } from './ui.js';
 import { initCR } from './cr.js';
+import { initZoom } from './zoom.js';
 
 (() => {
   const PAGE = document.body.dataset.page;
@@ -24,6 +25,7 @@ import { initCR } from './cr.js';
     panelMode: MODE !== 'view' ? 'cr' : SPECIAL ? 'crs' : savedMode === 'crs' ? 'crs' : 'comments',
   };
   document.body.classList.add('mode-' + MODE);
+  if (!SPECIAL) initZoom(article);
 
   document.querySelector('.theme-toggle')?.addEventListener('click', () => {
     const t = root.dataset.theme === 'dark' ? 'light' : 'dark';

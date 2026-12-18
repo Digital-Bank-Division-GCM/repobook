@@ -12,7 +12,8 @@
       "ref": "master",
       "title": "IAM",
       "public": true,
-      "legacyRoot": true
+      "legacyRoot": true,
+      "erd": { "dir": "docs/04-architecture/data-model", "sources": ["entities.md", "tenant.md"], "layout": "erd-layout.json" }
     },
     {
       "owner": "Grapecity-Mongolia-LLC",

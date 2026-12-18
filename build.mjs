@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { Marked } from 'marked';
+import { renderErds, erdSources } from './erd.mjs';
 
 const OUT_DIR = path.resolve('dist');
 const SITE_TITLE = process.env.SITE_TITLE || 'DBD Docs';
@@ -447,9 +448,39 @@ function buildSpace(space, spaces) {
   if (!pages.has('README.md') && flat.length) writeFile(`${space.id}/index.html`, redirectPage(pageUrl(`${space.id}/${flat[0].file}`)));
   writeFile(`${space.id}/search.json`, JSON.stringify(index));
   copyAssets(space);
+  if (space.erd) renderSpaceErd(space);
   console.log(`built ${space.id}: ${flat.length} pages from ${space.dir}`);
   if (missing.length) console.log(`missing in ${space.id}: ${missing.join(', ')}`);
   return flat.length;
+}
+
+function renderSpaceErd(space) {
+  try {
+    const norm = posix.normalize(space.erd.dir || '.');
+    const dir = norm === '.' ? '' : norm.replace(/\/$/, '');
+    if (dir.startsWith('..') || posix.isAbsolute(dir)) throw new Error(`bad dir ${space.erd.dir}`);
+    const base = path.join(space.dir, dir);
+    const layout = JSON.parse(readText(path.join(base, space.erd.layout || 'erd-layout.json')));
+    const sources = {};
+    for (const f of space.erd.sources || erdSources(layout)) {
+      const file = path.join(base, f);
+      if (fs.existsSync(file)) sources[f] = readText(file);
+    }
+    const files = renderErds(
+      { sources, layout },
+      {
+        onError: (file, e) => console.log(`::warning::erd ${space.id}/${file}: ${e.message}; committed SVG kept`),
+        onInfo: (file, info) => {
+          for (const w of [...info.warn, ...info.issues]) console.log(`::warning::erd ${space.id}/${file}: ${w}`);
+          if (info.unplaced.length) console.log(`erd ${space.id}/${file}: auto-placed ${info.unplaced.join(', ')}`);
+        },
+      }
+    );
+    for (const [file, svg] of Object.entries(files)) writeFile(dir ? `${space.id}/${dir}/${file}` : `${space.id}/${file}`, svg);
+    console.log(`erd ${space.id}: rendered ${Object.keys(files).join(', ') || 'nothing'}`);
+  } catch (e) {
+    console.log(`::warning::erd ${space.id}: ${e.message}; committed SVGs kept`);
+  }
 }
 
 function redirectPage(to) {

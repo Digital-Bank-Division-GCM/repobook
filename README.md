@@ -47,6 +47,19 @@ Repobook агуулгын repo руу юу ч бичдэггүй. «Merge» да
 - Space анхдагчаар нэвтрэлттэй. Нийтэд нээх бол `"public": true`.
 - Deploy-ийн `fetch-spaces.mjs` алхам татаж чадаагүй repo-гийн шалтгааныг (git алдаа, API статус) анхааруулгаар бичнэ.
 
+## ERD зураг (`erd`)
+
+Space-д `erd` тохиргоо байвал build нь markdown-ийн хүснэгтээс ERD-ийн SVG-г `erd.mjs`-ээр үүсгэж, repo-д байгаа SVG-г `dist`-д дарж бичнэ. Хүснэгт, багана, түлхүүр өөрчлөгдөхөд зураг script ажиллуулахгүйгээр шинэчлэгдэнэ.
+
+```json
+"erd": { "dir": "docs/04-architecture/data-model", "sources": ["entities.md", "tenant.md"], "layout": "erd-layout.json" }
+```
+
+- `sources`: `| Entity |` эсвэл `| Хүснэгт |` гэж эхэлсэн хүснэгттэй markdown. Түлхүүр: `PK`, `FK <багана> → <хүснэгт>`, `IAM <багана> → <хүснэгт> (зам)` (тасархай шугам). Модуль нь `## N. … (<нэр> модуль)` гарчгаас.
+- `layout`: агуулгын repo дахь JSON өгөгдөл. Зураг бүрийн `file`, `source`, `module`, `title`, `gaps`, `columns` (багана бүрт `хүснэгт: y`), мөн `categories`, `cardinality`, legend-ийн `labels`. Байрлалгүй шинэ хүснэгт зургийн доод мөрөнд автоматаар орно.
+- Алдаа гарвал `::warning::` бичээд repo дахь SVG үлдэнэ, build унахгүй.
+- Repo дахь SVG-г локалд шинэчлэх: `node erd.mjs <агуулгын repo-ийн хавтас>` (`--dir`, `--layout` заавал биш).
+
 ## Локалд ажиллуулах
 
 Node 22 хэрэгтэй.
